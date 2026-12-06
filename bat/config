@@ -1,0 +1,5 @@
+--theme="OneHalfDark"
+--style="numbers,changes,grid"
+--italic-text=always
+--map-syntax "*.conf:INI"
+--map-syntax ".zshrc:Bourne Again Shell (bash)"

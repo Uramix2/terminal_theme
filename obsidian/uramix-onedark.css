@@ -1,0 +1,173 @@
+/* Uramix — One Dark override for Obsidian */
+
+.theme-dark {
+  --background-primary: #1e1f21;
+  --background-primary-alt: #21252b;
+  --background-secondary: #21252b;
+  --background-secondary-alt: #282c34;
+  --background-modifier-border: #3e4452;
+  --background-modifier-form-field: #1b1d23;
+  --background-modifier-form-field-highlighted: #2c313a;
+  --background-modifier-box-shadow: rgba(0, 0, 0, 0.3);
+  --background-modifier-success: #98c379;
+  --background-modifier-error: #e06c75;
+  --background-modifier-error-rgb: 224, 108, 117;
+  --background-modifier-cover: rgba(30, 31, 33, 0.8);
+
+  --text-normal: #abb2bf;
+  --text-muted: #5c6370;
+  --text-faint: #3e4452;
+  --text-on-accent: #1e1f21;
+  --text-error: #e06c75;
+  --text-success: #98c379;
+  --text-selection: rgba(62, 68, 82, 0.6);
+  --text-accent: #61afef;
+  --text-accent-hover: #7dcfff;
+
+  --interactive-normal: #21252b;
+  --interactive-hover: #2c313a;
+  --interactive-accent: #61afef;
+  --interactive-accent-rgb: 97, 175, 239;
+  --interactive-accent-hover: #7dcfff;
+
+  --scrollbar-bg: rgba(30, 31, 33, 0);
+  --scrollbar-thumb-bg: rgba(62, 68, 82, 0.5);
+  --scrollbar-active-thumb-bg: rgba(62, 68, 82, 0.8);
+
+  --highlight-mix-blend-mode: lighten;
+
+  --titlebar-background: #21252b;
+  --titlebar-background-focused: #21252b;
+
+  --tab-text-color: #5c6370;
+  --tab-text-color-active: #abb2bf;
+  --tab-text-color-focused: #abb2bf;
+  --tab-text-color-focused-active: #abb2bf;
+
+  --code-normal: #abb2bf;
+  --code-background: #282c34;
+  --code-comment: #5c6370;
+  --code-function: #61afef;
+  --code-keyword: #c678dd;
+  --code-string: #98c379;
+  --code-tag: #e06c75;
+  --code-value: #d19a66;
+  --code-property: #e06c75;
+  --code-important: #c678dd;
+  --code-operator: #56b6c2;
+
+  --tag-background: #2c313a;
+  --tag-color: #61afef;
+  --tag-background-hover: #3e4452;
+}
+
+/* Headings */
+.theme-dark .markdown-rendered h1,
+.theme-dark .cm-header-1 { color: #e06c75; }
+.theme-dark .markdown-rendered h2,
+.theme-dark .cm-header-2 { color: #61afef; }
+.theme-dark .markdown-rendered h3,
+.theme-dark .cm-header-3 { color: #e5c07b; }
+.theme-dark .markdown-rendered h4,
+.theme-dark .cm-header-4 { color: #98c379; }
+.theme-dark .markdown-rendered h5,
+.theme-dark .cm-header-5 { color: #c678dd; }
+.theme-dark .markdown-rendered h6,
+.theme-dark .cm-header-6 { color: #56b6c2; }
+
+/* Bold, italic, links */
+.theme-dark strong,
+.theme-dark .cm-strong { color: #e5c07b; }
+.theme-dark em,
+.theme-dark .cm-em { color: #c678dd; }
+.theme-dark a,
+.theme-dark .cm-link,
+.theme-dark .cm-hmd-internal-link { color: #61afef; }
+.theme-dark a:hover { color: #7dcfff; }
+
+/* Inline code */
+.theme-dark code:not(pre code) {
+  color: #98c379;
+  background: #282c34;
+}
+
+/* Blockquotes */
+.theme-dark blockquote {
+  border-left-color: #61afef;
+  background: #21252b;
+}
+
+/* Lists */
+.theme-dark .list-bullet::after { color: #61afef; }
+
+/* Line numbers in editor — compact */
+.theme-dark .cm-lineNumbers .cm-gutterElement {
+  color: #495162;
+  font-size: 0.8em;
+  min-width: 2.5em;
+  padding-right: 8px;
+}
+.theme-dark .cm-lineNumbers .cm-gutterElement.cm-activeLineGutter {
+  color: #abb2bf;
+  font-weight: bold;
+}
+
+/* Active line highlight */
+.theme-dark .cm-activeLine {
+  background: #2c313a;
+}
+
+/* Cursor */
+.theme-dark .cm-cursor,
+.theme-dark .cm-dropCursor {
+  border-left-color: #61afef;
+}
+
+/* Selection */
+.theme-dark ::selection {
+  background: rgba(62, 68, 82, 0.6);
+}
+
+/* Sidebar nav */
+.theme-dark .nav-file-title.is-active {
+  background: #2c313a;
+  color: #abb2bf;
+}
+
+/* Status bar */
+.theme-dark .status-bar {
+  background: #21252b;
+  border-top-color: #3e4452;
+  color: #5c6370;
+}
+
+/* Checkboxes */
+.theme-dark input[type="checkbox"]:checked {
+  background-color: #61afef;
+  border-color: #61afef;
+}
+
+/* Tables */
+.theme-dark th {
+  background: #282c34;
+  color: #abb2bf;
+}
+.theme-dark td {
+  border-color: #3e4452;
+}
+
+/* Search */
+.theme-dark .search-result-file-match-replace-button {
+  color: #61afef;
+}
+.theme-dark .search-result-file-title {
+  color: #abb2bf;
+}
+
+/* Graph */
+.theme-dark .graph-view.color-fill {
+  color: #61afef;
+}
+.theme-dark .graph-view.color-line {
+  color: #3e4452;
+}

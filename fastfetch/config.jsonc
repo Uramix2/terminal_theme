@@ -1,0 +1,87 @@
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "type": "small",
+        "color": {
+            "1": "blue",
+            "2": "cyan"
+        },
+        "padding": {
+            "top": 1,
+            "left": 2,
+            "right": 2
+        }
+    },
+    "display": {
+        "separator": "  ",
+        "color": {
+            "keys": "blue",
+            "title": "cyan"
+        }
+    },
+    "modules": [
+        {
+            "type": "title",
+            "format": "{user-name}@{host-name}"
+        },
+        {
+            "type": "separator",
+            "string": "─"
+        },
+        {
+            "type": "os",
+            "key": " OS",
+            "keyColor": "blue"
+        },
+        {
+            "type": "kernel",
+            "key": " Kernel",
+            "keyColor": "blue"
+        },
+        {
+            "type": "uptime",
+            "key": "󰅐 Uptime",
+            "keyColor": "green"
+        },
+        {
+            "type": "shell",
+            "key": " Shell",
+            "keyColor": "magenta"
+        },
+        {
+            "type": "terminal",
+            "key": " Terminal",
+            "keyColor": "cyan"
+        },
+        {
+            "type": "cpu",
+            "key": "󰻠 CPU",
+            "keyColor": "yellow"
+        },
+        {
+            "type": "gpu",
+            "key": "󰍛 GPU",
+            "keyColor": "red"
+        },
+        {
+            "type": "memory",
+            "key": "󰑭 Memory",
+            "keyColor": "green"
+        },
+        {
+            "type": "disk",
+            "key": "󰋊 Disk",
+            "keyColor": "cyan",
+            "folders": "/"
+        },
+        {
+            "type": "separator",
+            "string": "─"
+        },
+        {
+            "type": "colors",
+            "paddingLeft": 2,
+            "symbol": "circle"
+        }
+    ]
+}
