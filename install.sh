@@ -56,6 +56,7 @@ mkdir -p "$BACKUP_DIR"
 for f in \
     "$HOME/.zshrc" "$HOME/.tmux.conf" "$HOME/.vimrc" \
     "$HOME/.config/alacritty/alacritty.toml" \
+    "$HOME/.config/alacritty/alacritty.yml" \
     "$HOME/.config/tmux/tmux.conf" \
     "$HOME/.config/Code/User/settings.json" \
     "$HOME/.config/bat/config" \
@@ -71,7 +72,7 @@ if (( DO_PACKAGES )); then
     info "Installation des paquets (sudo requis)..."
     sudo apt-get update -qq
     WANTED=(alacritty tmux zsh git curl ca-certificates xz-utils unzip fontconfig python3
-            fzf bat htop vim git-delta fastfetch eza wl-clipboard xclip)
+            ncurses-term fzf bat htop vim git-delta fastfetch eza wl-clipboard xclip)
     TO_INSTALL=()
     for pkg in "${WANTED[@]}"; do
         dpkg -s "$pkg" &>/dev/null && continue
@@ -189,30 +190,17 @@ done
 ok "tmux configuré (t aide pour l'aide)"
 
 # ─── Alacritty ──────────────────────────────────────────
-mkdir -p "$HOME/.config/alacritty"
-# Remplace @HOME@ par le vrai chemin (TOML ne connaît pas ~)
-sed "s#@HOME@#$HOME#g" "$SCRIPT_DIR/alacritty/alacritty.toml" > "$HOME/.config/alacritty/alacritty.toml"
+# Le format de config dépend de la version : Debian 12 a Alacritty 0.11, qui
+# ignore complètement alacritty.toml (il lui faut alacritty.yml).
+ALA_VER="0.99"
 if command -v alacritty &>/dev/null; then
-    ALA_VER="$(alacritty --version | grep -oE '[0-9]+\.[0-9]+' | head -1)"
-    ALA_MINOR="${ALA_VER#*.}"
-    if [[ "${ALA_VER%%.*}" == 0 ]] && (( ALA_MINOR < 13 )); then
-        warn "Alacritty $ALA_VER est trop vieux pour le format TOML (0.13 minimum) : config ignorée par Alacritty !"
-    elif [[ "${ALA_VER%%.*}" == 0 ]] && (( ALA_MINOR == 13 )); then
-        # 0.13 : pas de [general] ni de [terminal], le shell se met dans [shell]
-        python3 - "$HOME/.config/alacritty/alacritty.toml" <<'PY'
-import re, sys
-p = sys.argv[1]; t = open(p).read()
-t = re.sub(r'\[general\]\n', '', t)
-t = re.sub(r'\[terminal\]\nshell = \{ program = "([^"]+)", args = \["start"\] \}',
-           r'[shell]\nprogram = "\1"\nargs = ["start"]', t)
-open(p, 'w').write(t)
-PY
-        warn "Alacritty 0.13 détecté : config convertie à l'ancien format"
-    fi
-    ok "Alacritty configuré ($ALA_VER)"
+    ALA_VER="$(alacritty --version)"
 else
-    warn "Alacritty non installé : config copiée quand même"
+    warn "Alacritty non installé : config écrite au format récent"
 fi
+python3 -I "$SCRIPT_DIR/scripts/alacritty_compat.py" \
+    "$SCRIPT_DIR/alacritty/alacritty.toml" "$HOME/.config/alacritty" "$HOME" "$ALA_VER"
+ok "Alacritty configuré (${ALA_VER})"
 
 # ─── Autres outils ──────────────────────────────────────
 cp "$SCRIPT_DIR/vim/.vimrc" "$HOME/.vimrc"
@@ -251,49 +239,70 @@ if (( DO_WALLPAPER )); then
 fi
 
 # ─── VS Code ────────────────────────────────────────────
-if (( DO_VSCODE )); then
-    if command -v code &>/dev/null; then
-        info "Configuration de VS Code..."
-        # Fusion : tes réglages perso restent, ceux du thème sont ajoutés/remplacés
-        python3 -I "$SCRIPT_DIR/scripts/merge_vscode_settings.py" \
-            "$SCRIPT_DIR/vscode/settings.json" "$HOME/.config/Code/User/settings.json"
+# Trois installations possibles :
+#   - paquet .deb / snap : commande « code », réglages dans ~/.config/Code
+#   - Flatpak (installé depuis « Logiciels » sous GNOME) : pas de commande
+#     « code » et réglages dans ~/.var/app/com.visualstudio.code/...
+VSCODE_KIND=""
+if command -v code &>/dev/null; then
+    VSCODE_KIND="native"
+    CODE_CLI=(code)
+    CODE_USER_DIR="$HOME/.config/Code/User"
+elif command -v flatpak &>/dev/null && flatpak info com.visualstudio.code &>/dev/null; then
+    VSCODE_KIND="flatpak"
+    CODE_CLI=(flatpak run --command=code com.visualstudio.code)
+    CODE_USER_DIR="$HOME/.var/app/com.visualstudio.code/config/Code/User"
+fi
 
-        # Thème « Atom One Dark », icônes, Error Lens (erreurs affichées en ligne)
-        for ext in akamud.vscode-theme-onedark PKief.material-icon-theme usernamehw.errorlens; do
-            if code --list-extensions 2>/dev/null | grep -ix "$ext" >/dev/null; then
-                ok "Extension $ext déjà là"
-            elif code --install-extension "$ext" --force >/dev/null 2>&1; then
-                ok "Extension $ext installée"
-            else
-                warn "Échec de l'installation de $ext (réseau ?) : code --install-extension $ext"
-            fi
-        done
+if (( DO_VSCODE )) && [[ -z "$VSCODE_KIND" ]]; then
+    warn "VS Code introuvable (ni commande « code », ni Flatpak) : étape ignorée"
+elif (( DO_VSCODE )); then
+    info "Configuration de VS Code ($VSCODE_KIND)..."
+    backup "$CODE_USER_DIR/settings.json"
+    MERGE_ARGS=()
+    [[ "$VSCODE_KIND" == flatpak ]] && MERGE_ARGS=(--flatpak)
+    # Fusion : tes réglages perso restent, ceux du thème sont ajoutés/remplacés
+    python3 -I "$SCRIPT_DIR/scripts/merge_vscode_settings.py" \
+        "$SCRIPT_DIR/vscode/settings.json" "$CODE_USER_DIR/settings.json" "${MERGE_ARGS[@]}"
 
-        # Fond sous le code : modifie le CSS de VS Code (fichiers système → sudo)
-        install -m 644 "$SCRIPT_DIR/scripts/vscode_wallpaper.py" "$DATA_DIR/vscode_wallpaper.py"
-        CODE_APP=""
+    # Thème « Atom One Dark », icônes, Error Lens (erreurs écrites dans la ligne)
+    # et Python (sans lui, Error Lens n'a aucune erreur Python à afficher).
+    INSTALLED_EXT="$("${CODE_CLI[@]}" --list-extensions 2>/dev/null || true)"
+    for ext in akamud.vscode-theme-onedark PKief.material-icon-theme usernamehw.errorlens ms-python.python; do
+        if grep -ix "$ext" <<< "$INSTALLED_EXT" >/dev/null; then
+            ok "Extension $ext déjà là"
+        elif "${CODE_CLI[@]}" --install-extension "$ext" --force >/dev/null 2>&1; then
+            ok "Extension $ext installée"
+        else
+            warn "Échec de l'installation de $ext : ${CODE_CLI[*]} --install-extension $ext"
+        fi
+    done
+
+    # Fond sous le code : modifie le CSS de VS Code (fichiers système -> sudo).
+    # Impossible en Flatpak (fichiers de l'application en lecture seule).
+    install -m 644 "$SCRIPT_DIR/scripts/vscode_wallpaper.py" "$DATA_DIR/vscode_wallpaper.py"
+    CODE_APP=""
+    if [[ "$VSCODE_KIND" == native ]]; then
         for d in /usr/share/code/resources/app /opt/visual-studio-code/resources/app /usr/lib/code/resources/app; do
             [[ -f "$d/product.json" ]] && { CODE_APP="$d"; break; }
         done
-        if [[ -n "$CODE_APP" ]]; then
-            SUDO=""; [[ -w "$CODE_APP/out/vs/workbench" ]] || SUDO="sudo"
-            # Petit script pour réappliquer le fond après une mise à jour de VS Code
-            cat > "$HOME/.local/bin/uramix-vscode-wallpaper" <<EOF
+    fi
+    if [[ -n "$CODE_APP" ]]; then
+        SUDO=""; [[ -w "$CODE_APP/out/vs/workbench" ]] || SUDO="sudo"
+        # Petit script pour réappliquer le fond après une mise à jour de VS Code
+        cat > "$HOME/.local/bin/uramix-vscode-wallpaper" <<EOF
 #!/bin/sh
 # Réapplique (ou --remove pour retirer) le fond Uramix dans VS Code
 exec $SUDO python3 -I "$DATA_DIR/vscode_wallpaper.py" --app-dir "$CODE_APP" --image "$DATA_DIR/vscode.png" --backup-dir "$DATA_DIR/code-backups" "\$@"
 EOF
-            chmod 755 "$HOME/.local/bin/uramix-vscode-wallpaper"
-            if (( DO_WALLPAPER )); then
-                "$HOME/.local/bin/uramix-vscode-wallpaper" || warn "Fond VS Code non appliqué"
-            fi
-        else
-            warn "Dossier de VS Code introuvable (Snap/Flatpak ?) : pas de fond sous le code"
+        chmod 755 "$HOME/.local/bin/uramix-vscode-wallpaper"
+        if (( DO_WALLPAPER )); then
+            "$HOME/.local/bin/uramix-vscode-wallpaper" || warn "Fond VS Code non appliqué"
         fi
-        ok "VS Code configuré"
-    else
-        warn "VS Code (commande « code ») introuvable : étape ignorée"
+    elif (( DO_WALLPAPER )); then
+        warn "Fond sous le code non appliqué (VS Code $VSCODE_KIND : fichiers non modifiables)"
     fi
+    ok "VS Code configuré"
 fi
 
 # ─── Obsidian ───────────────────────────────────────────
@@ -358,6 +367,33 @@ if command -v alacritty &>/dev/null; then
     sudo update-alternatives --set x-terminal-emulator "$(command -v alacritty)" 2>/dev/null || true
     command -v gsettings &>/dev/null && \
         gsettings set org.gnome.desktop.default-applications.terminal exec alacritty 2>/dev/null || true
+fi
+
+# ─── Vérification ───────────────────────────────────────
+# Contrôle ce qui a réellement été appliqué, pour savoir tout de suite ce qui manque.
+echo ""
+info "Vérification :"
+check() {   # $1 = description, reste = commande de test
+    local label="$1"; shift
+    if "$@" >/dev/null 2>&1; then ok "$label"; else warn "$label : NON"; fi
+}
+if [[ -f "$HOME/.config/alacritty/alacritty.yml" ]]; then
+    check "Alacritty : config YAML (ancienne version)" grep -q uramix-tmux "$HOME/.config/alacritty/alacritty.yml"
+else
+    check "Alacritty : config TOML" grep -q uramix-tmux "$HOME/.config/alacritty/alacritty.toml"
+fi
+check "Zsh : ~/.zshrc Uramix" grep -q 'ZSH_THEME="uramix"' "$HOME/.zshrc"
+check "Zsh : thème + plugins présents" test -f "$ZSH_CUSTOM/themes/uramix.zsh-theme" -a -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
+check "Zsh : shell par défaut" test "$(getent passwd "$USER" | cut -d: -f7)" = "$ZSH_BIN"
+check "Police JetBrainsMono Nerd Font" has_font
+check "tmux : ~/.tmux.conf -> config Uramix" grep -q 'config/tmux/tmux.conf' "$HOME/.tmux.conf"
+if (( DO_VSCODE )) && [[ -n "$VSCODE_KIND" ]]; then
+    check "VS Code : thème + police dans settings.json" \
+        grep -q 'JetBrainsMono Nerd Font' "$CODE_USER_DIR/settings.json"
+    INSTALLED_EXT="$("${CODE_CLI[@]}" --list-extensions 2>/dev/null || true)"
+    for ext in akamud.vscode-theme-onedark usernamehw.errorlens PKief.material-icon-theme; do
+        check "VS Code : extension $ext" grep -ix "$ext" <<< "$INSTALLED_EXT"
+    done
 fi
 
 # ─── Fin ────────────────────────────────────────────────

@@ -29,6 +29,8 @@ Ensuite :
 2. fermer complètement VS Code puis le relancer ;
 3. se déconnecter / reconnecter une fois pour que Zsh devienne le shell par défaut.
 
+L'installeur s'adapte à la version d'Alacritty : Debian 12 fournit la 0.11, qui ne lit que `alacritty.yml` (généré automatiquement), les versions récentes lisent `alacritty.toml`. VS Code est pris en charge en paquet .deb, Snap ou Flatpak. Une vérification s'affiche à la fin de l'installation.
+
 Tes réglages Zsh personnels vont dans `~/.zshrc.local` (jamais écrasé). Dans VS Code, tes réglages existants sont conservés : seuls ceux du thème sont ajoutés ou remplacés.
 
 ## Options
@@ -42,7 +44,7 @@ Tes réglages Zsh personnels vont dans `~/.zshrc.local` (jamais écrasé). Dans 
 
 ## Fond d'écran
 
-Alacritty ne sait pas afficher d'image dans sa fenêtre. L'installeur met donc `terminal.jpg` en fond du bureau (GNOME, KDE ou XFCE) et Alacritty est transparent (`opacity = 0.85` dans `~/.config/alacritty/alacritty.toml`). Baisser la valeur pour voir davantage l'image.
+Alacritty ne sait pas afficher d'image dans sa fenêtre. L'installeur met donc `terminal.jpg` en fond du bureau (GNOME, KDE ou XFCE) et Alacritty est transparent (`opacity = 0.85` dans `~/.config/alacritty/alacritty.toml`, ou `alacritty.yml` sur Debian 12). Baisser la valeur pour voir davantage l'image.
 
 Le fond de VS Code modifie un fichier CSS de l'application. **Après une mise à jour de VS Code**, le réappliquer avec :
 
@@ -51,7 +53,7 @@ uramix-vscode-wallpaper            # réappliquer
 uramix-vscode-wallpaper --remove   # retirer
 ```
 
-Les versions Snap/Flatpak de VS Code ne sont pas prises en charge pour ce fond.
+Ce fond n'est pas possible avec VS Code en Flatpak/Snap (fichiers de l'application en lecture seule) ; le reste du thème s'applique.
 
 ## Commandes et raccourcis
 

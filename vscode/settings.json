@@ -331,5 +331,11 @@
                 "-l"
             ]
         }
-    }
+    },
+    "errorLens.enabled": true,
+    "errorLens.enabledDiagnosticLevels": [
+        "error",
+        "warning",
+        "info"
+    ]
 }

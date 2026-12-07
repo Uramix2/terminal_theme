@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Fusionne les réglages du thème Uramix dans le settings.json de VS Code.
 
-Usage : merge_vscode_settings.py <theme.json> <settings.json de l'utilisateur>
+Usage : merge_vscode_settings.py <theme.json> <settings.json de l'utilisateur> [--flatpak]
 
 - Les réglages perso déjà présents (extensions, langages…) sont conservés.
 - Les clés du thème remplacent celles qui existent déjà.
 - VS Code accepte des commentaires et des virgules finales (JSONC) :
   on les retire proprement avant de lire le fichier.
+- --flatpak : VS Code Flatpak tourne dans un bac à sable sans /usr/bin/zsh ;
+  le terminal intégré lance alors zsh sur le système via flatpak-spawn --host.
 """
 import json
 import sys
@@ -92,10 +94,20 @@ def load_settings(path: Path) -> dict:
 
 
 def main() -> None:
-    if len(sys.argv) != 3:
+    args = [a for a in sys.argv[1:] if a != '--flatpak']
+    flatpak = '--flatpak' in sys.argv[1:]
+    if len(args) != 2:
         raise SystemExit(__doc__)
-    theme_path, user_path = Path(sys.argv[1]), Path(sys.argv[2])
+    theme_path, user_path = Path(args[0]), Path(args[1])
     theme = json.loads(theme_path.read_text(encoding='utf-8'))
+    if flatpak:
+        # Le profil « zsh » passe par l'hôte : le bac à sable n'a pas zsh
+        theme['terminal.integrated.profiles.linux'] = {
+            'zsh': {
+                'path': '/usr/bin/flatpak-spawn',
+                'args': ['--host', '--env=TERM=xterm-256color', 'zsh', '-l'],
+            }
+        }
     try:
         settings = load_settings(user_path)
     except json.JSONDecodeError as exc:
