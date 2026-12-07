@@ -1,14 +1,10 @@
 {
     "workbench.iconTheme": "material-icon-theme",
     "claudeCode.preferredLocation": "panel",
-    "terminal.integrated.fontFamily": "MesloLGS NF",
+    "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font'",
     "terminal.integrated.gpuAcceleration": "auto",
     "files.autoSave": "afterDelay",
     "markdown-pdf.convertOnSave": false,
-    "python.defaultInterpreterPath": "/home/uramix/Documents/code/pwn-env/bin/python",
-    "python.analysis.extraPaths": [
-        "/home/uramix/Documents/code/pwn-env/lib/python3.13/site-packages"
-    ],
     "github.copilot.enable": {
         "*": true,
         "plaintext": false,
@@ -45,9 +41,6 @@
     ],
     "workbench.colorTheme": "Atom One Dark",
     "makefile.configureOnOpen": true,
-    "doki.background.enabled": false,
-    "doki.wallpaper.enabled": false,
-    "doki.wallpaper.path": "/home/uramix/Pictures/fond ecran/Orbite/trou-noir-orange-dim.png",
     "editor.semanticHighlighting.enabled": true,
     "xlsxViewer.md.stickyToolbar": true,
     "xlsxViewer.md.wordWrap": true,
@@ -63,10 +56,8 @@
     "terminal.integrated.cursorBlinking": false,
     "terminal.integrated.cursorStyle": "bar",
     "terminal.integrated.scrollback": 10000,
-    "doki.sticker.path": "",
-    "editor.fontFamily": "'JetBrainsMono Nerd Font', 'MesloLGS NF', monospace",
+    "editor.fontFamily": "'JetBrainsMono Nerd Font', 'JetBrains Mono', monospace",
     "editor.fontLigatures": true,
-    "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font'",
     "claudeCode.hideOnboarding": true,
     "editor.lineNumbers": "relative",
     "workbench.colorCustomizations": {
@@ -181,52 +172,114 @@
         "comments": "#5c6370",
         "textMateRules": [
             {
-                "scope": ["keyword", "keyword.control", "storage.type", "storage.modifier"],
-                "settings": { "foreground": "#c678dd" }
+                "scope": [
+                    "keyword",
+                    "keyword.control",
+                    "storage.type",
+                    "storage.modifier"
+                ],
+                "settings": {
+                    "foreground": "#c678dd"
+                }
             },
             {
-                "scope": ["entity.name.type", "entity.name.class", "support.type", "support.class"],
-                "settings": { "foreground": "#e5c07b" }
+                "scope": [
+                    "entity.name.type",
+                    "entity.name.class",
+                    "support.type",
+                    "support.class"
+                ],
+                "settings": {
+                    "foreground": "#e5c07b"
+                }
             },
             {
-                "scope": ["variable", "variable.other", "variable.other.readwrite"],
-                "settings": { "foreground": "#e06c75" }
+                "scope": [
+                    "variable",
+                    "variable.other",
+                    "variable.other.readwrite"
+                ],
+                "settings": {
+                    "foreground": "#e06c75"
+                }
             },
             {
-                "scope": ["constant.numeric"],
-                "settings": { "foreground": "#d19a66" }
+                "scope": [
+                    "constant.numeric"
+                ],
+                "settings": {
+                    "foreground": "#d19a66"
+                }
             },
             {
-                "scope": ["string", "string.quoted"],
-                "settings": { "foreground": "#98c379" }
+                "scope": [
+                    "string",
+                    "string.quoted"
+                ],
+                "settings": {
+                    "foreground": "#98c379"
+                }
             },
             {
-                "scope": ["entity.name.function", "support.function"],
-                "settings": { "foreground": "#61afef" }
+                "scope": [
+                    "entity.name.function",
+                    "support.function"
+                ],
+                "settings": {
+                    "foreground": "#61afef"
+                }
             },
             {
-                "scope": ["variable.parameter"],
-                "settings": { "foreground": "#abb2bf" }
+                "scope": [
+                    "variable.parameter"
+                ],
+                "settings": {
+                    "foreground": "#abb2bf"
+                }
             },
             {
-                "scope": ["constant.language", "variable.language.this", "variable.language.self"],
-                "settings": { "foreground": "#e06c75" }
+                "scope": [
+                    "constant.language",
+                    "variable.language.this",
+                    "variable.language.self"
+                ],
+                "settings": {
+                    "foreground": "#e06c75"
+                }
             },
             {
-                "scope": ["punctuation", "meta.brace"],
-                "settings": { "foreground": "#abb2bf" }
+                "scope": [
+                    "punctuation",
+                    "meta.brace"
+                ],
+                "settings": {
+                    "foreground": "#abb2bf"
+                }
             },
             {
-                "scope": ["entity.name.tag"],
-                "settings": { "foreground": "#e06c75" }
+                "scope": [
+                    "entity.name.tag"
+                ],
+                "settings": {
+                    "foreground": "#e06c75"
+                }
             },
             {
-                "scope": ["entity.other.attribute-name"],
-                "settings": { "foreground": "#d19a66" }
+                "scope": [
+                    "entity.other.attribute-name"
+                ],
+                "settings": {
+                    "foreground": "#d19a66"
+                }
             },
             {
-                "scope": ["support.type.primitive", "storage.type.primitive"],
-                "settings": { "foreground": "#56b6c2" }
+                "scope": [
+                    "support.type.primitive",
+                    "storage.type.primitive"
+                ],
+                "settings": {
+                    "foreground": "#56b6c2"
+                }
             }
         ]
     },
@@ -267,5 +320,16 @@
     "errorLens.hintBackground": "rgba(152,195,121,0.1)",
     "errorLens.hintForeground": "#98c379",
     "errorLens.fontStyleItalic": true,
-    "errorLens.gutterIconsEnabled": true
+    "errorLens.gutterIconsEnabled": true,
+    "editor.fontSize": 14,
+    "terminal.integrated.fontSize": 13,
+    "terminal.integrated.defaultProfile.linux": "zsh",
+    "terminal.integrated.profiles.linux": {
+        "zsh": {
+            "path": "/usr/bin/zsh",
+            "args": [
+                "-l"
+            ]
+        }
+    }
 }

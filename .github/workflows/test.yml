@@ -9,5 +9,5 @@ jobs:
         image: [debian:bookworm, debian:trixie]
     steps:
       - uses: actions/checkout@v4
-      - name: Test real Zsh, tmux and GTK in isolated Linux containers
+      - name: Installation réelle (zsh, tmux, Alacritty, police) dans un conteneur Debian
         run: docker run --rm -v "$PWD:/workspace:ro" "${{ matrix.image }}" sh /workspace/tests/container-test.sh

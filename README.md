@@ -1,11 +1,12 @@
-# Orbite — terminal et VS Code
+# Uramix — One Dark pour le terminal et VS Code
 
-Ma configuration portable pour **Debian 12 et 13**, avec les images incluses.
+Ma configuration portable pour **Debian / Kali** (Debian 12, 13 et dérivées).
 
-- Terminator : fond de paysage, onglets numérotés, séparateurs discrets, fenêtre sans décoration.
-- tmux : sessions indépendantes par onglet, panneaux, souris, barre d’état et aide intégrée.
-- Zsh : prompt Cerisier, chemin lisible, couleurs des commandes/fichiers, complétion, suggestions, double Échap pour `sudo`.
-- VS Code : thème Orbite, Material Icon Theme, police MesloLGS NF et trou noir orange très assombri sous le code.
+- **Alacritty** : palette One Dark, JetBrains Mono Nerd Font, fenêtre sans bordure et transparente sur le fond d'écran.
+- **tmux** : lancé automatiquement par Alacritty, barre d'état bleue, panneaux, souris, aide intégrée (`t aide`).
+- **Zsh** : Oh My Zsh, prompt Uramix (badge arrondi + λ), autosuggestions, coloration syntaxique, double Échap pour `sudo`.
+- **VS Code** : thème Atom One Dark, Material Icon Theme, Error Lens, JetBrains Mono, terminal intégré en Zsh, fond assombri sous le code.
+- Vim, bat, fastfetch, git-delta, htop et Obsidian au même thème.
 
 | Terminal | VS Code |
 | --- | --- |
@@ -13,20 +14,44 @@ Ma configuration portable pour **Debian 12 et 13**, avec les images incluses.
 
 ## Installer
 
-Sur une session Debian avec interface graphique et accès à `sudo` :
-
 ```sh
-sudo apt install git python3
+sudo apt install git
 git clone https://github.com/Uramix2/terminal_theme.git
 cd terminal_theme
 ./install.sh
 ```
 
-Lancer le script **avec son utilisateur habituel**, sans `sudo` devant `./install.sh`. Il demande les droits uniquement pour APT et le fond de VS Code installé dans les fichiers système.
+Lancer le script **avec son utilisateur normal**, sans `sudo` devant : il demande le mot de passe seulement pour apt, `chsh` et le fond de VS Code.
 
-Il installe les dépendances, Code si absent, les polices et les icônes. Il vérifie que Fontconfig sélectionne bien MesloLGS NF pour afficher correctement le badge Debian et ses contours. Puis ouvrir **Orbite Terminal** dans les applications, ou lancer `terminator`, et ouvrir une nouvelle fenêtre VS Code. Le terminal intégré de Code utilise aussi Zsh. Le shell de connexion du système reste au choix : `chsh -s /usr/bin/zsh` si souhaité.
+Ensuite :
 
-Les fichiers installés et les images se trouvent dans `~/.config/orbite`, `~/.config/terminator` et `~/.local/share/orbite`. Le clone peut ensuite être déplacé. Aucun chemin ni nom d’utilisateur n’est fixé dans le thème.
+1. fermer **toutes** les fenêtres Alacritty puis en rouvrir une (`tmux kill-server` si une ancienne session reste affichée) ;
+2. fermer complètement VS Code puis le relancer ;
+3. se déconnecter / reconnecter une fois pour que Zsh devienne le shell par défaut.
+
+Tes réglages Zsh personnels vont dans `~/.zshrc.local` (jamais écrasé). Dans VS Code, tes réglages existants sont conservés : seuls ceux du thème sont ajoutés ou remplacés.
+
+## Options
+
+```sh
+./install.sh --no-packages     # ne pas utiliser apt
+./install.sh --skip-vscode     # terminal uniquement
+./install.sh --skip-wallpaper  # ne toucher ni au fond du bureau ni à VS Code
+./install.sh --no-chsh         # garder le shell de connexion actuel
+```
+
+## Fond d'écran
+
+Alacritty ne sait pas afficher d'image dans sa fenêtre. L'installeur met donc `terminal.jpg` en fond du bureau (GNOME, KDE ou XFCE) et Alacritty est transparent (`opacity = 0.85` dans `~/.config/alacritty/alacritty.toml`). Baisser la valeur pour voir davantage l'image.
+
+Le fond de VS Code modifie un fichier CSS de l'application. **Après une mise à jour de VS Code**, le réappliquer avec :
+
+```sh
+uramix-vscode-wallpaper            # réappliquer
+uramix-vscode-wallpaper --remove   # retirer
+```
+
+Les versions Snap/Flatpak de VS Code ne sont pas prises en charge pour ce fond.
 
 ## Commandes et raccourcis
 
@@ -35,78 +60,23 @@ Les fichiers installés et les images se trouvent dans `~/.config/orbite`, `~/.c
 | Nouvelle session / retrouver les sessions | `t` ou `t nom` |
 | Panneau à droite / dessous | `droite` / `bas` |
 | Grille de panneaux | `grille` ou `grille 6` |
-| Nouveau panneau avec une commande | `droite 'htop'` |
 | Aide tmux | `t aide` ou `Ctrl-b`, puis `?` |
+| Naviguer entre panneaux | `Alt-h/j/k/l` |
 | Nouveau panneau à droite / dessous | `Ctrl-b`, puis `v` / `-` |
-| Zoom / détacher la session | `Ctrl-b`, puis `z` / `d` |
-| Nouvel onglet Terminator | `Ctrl-Maj-T` |
-| Onglet numéroté | `Alt-1` à `Alt-9`, pavé numérique compris |
-| Onglet suivant / précédent | `Ctrl-Tab` / `Ctrl-Maj-Tab` |
-| Fermer l’onglet **le plus à droite et arrêter sa session avec toutes ses commandes** | `Ctrl-Maj-Suppr` |
 | Recherche historique / fichier / dossier | `Ctrl-R` / `Ctrl-T` / `Alt-C` |
-| Ajouter ou retirer `sudo` sans exécuter | `Échap`, `Échap` |
-| Changer de dossier / créer puis entrer | `c chemin` / `mkcd chemin` |
-| Liste détaillée / arbre sur deux niveaux | `ll` / `lt` |
+| Ajouter ou retirer `sudo` | `Échap`, `Échap` |
+| Créer un dossier et y entrer | `mkcd chemin` |
+| Liste détaillée / arbre | `ll` / `lt` |
 
-La touche Windows/Super continue de fonctionner : la fenêtre est maximisée et sans bordure, sans capture du clavier.
+## Désinstaller
 
-## Sauvegarde et restauration
-
-Chaque fichier remplacé est sauvegardé dans :
-
-```text
-~/.local/state/orbite/backups/<date>/
-```
-
-Le chemin exact s’affiche à la fin de l’installation. Les fichiers `.zshrc` et `.tmux.conf` reçoivent un bloc Orbite ; leur contenu personnel est conservé. Les préférences VS Code sans rapport avec le thème restent présentes ; leur fichier d’origine, commentaires compris, est sauvegardé.
-
-Pour revenir en arrière, **retirer d’abord le fond de Code**, puis restaurer la sauvegarde choisie :
+Chaque installation sauvegarde les fichiers remplacés dans `~/.config/backup-uramix-<date>/`.
 
 ```sh
-~/.local/bin/orbite-vscode-wallpaper --remove
-./install.sh --restore "$HOME/.local/state/orbite/backups/<date>"
+./uninstall.sh                                   # revient à l'état d'avant la 1re installation
+./uninstall.sh ~/.config/backup-uramix-<date>    # sauvegarde précise
 ```
 
-La restauration s’arrête si un fichier a été modifié depuis l’installation ; `--force` permet de confirmer son écrasement. Elle restaure les fichiers de configuration et les fichiers du thème. Les paquets APT, les extensions téléchargées via le Marketplace et les dossiers devenus vides ne sont pas désinstallés.
+## Fichiers inclus
 
-Le fond VS Code modifie sa feuille de style et actualise son empreinte interne. Les fichiers de l’application sont également sauvegardés par version/contenu dans `~/.local/share/orbite/code-backups`. **Après une mise à jour de Code**, réappliquer le fond avec :
-
-```sh
-~/.local/bin/orbite-vscode-wallpaper
-```
-
-Les installations Code APT/deb sont prises en charge. Snap et Flatpak ne sont pas ciblés. Pour conserver les fichiers de l’application intacts : `./install.sh --skip-wallpaper`.
-
-## Options
-
-```sh
-./install.sh --dry-run                         # aperçu sans écriture
-./install.sh --no-packages                     # dépendances déjà installées
-./install.sh --skip-vscode                     # terminal uniquement
-./install.sh --no-fonts                        # police déjà disponible
-./install.sh --no-packages --no-network        # réutiliser les dépendances locales
-./install.sh --home '/tmp/essai orbite' --no-packages --no-network --skip-vscode
-```
-
-Le mode hors ligne installe les sources Zsh et les images fournies. Il conserve les polices/icônes déjà disponibles et utilise `ls` si `eza` manque. Les dépendances graphiques, Zsh et tmux doivent être présentes. Le mode `--home` sert aux tests ; il ne change pas le compte de connexion.
-
-## Vérifications
-
-```sh
-python3 -m unittest discover -s tests -v
-python3 tests/gtk_smoke.py                      # fenêtre temporaire, HOME et serveur tmux isolés
-# Ou, sans interface graphique sur la machine hôte :
-docker run --rm -v "$PWD:/workspace:ro" debian:bookworm sh /workspace/tests/container-test.sh
-```
-
-Le test graphique hors ligne reprend les polices Meslo déjà installées sur la machine. Pour vérifier aussi leur téléchargement dans un conteneur neuf, ajouter `-e ORBITE_TEST_FONTS=1` à la commande Docker.
-
-Les tests couvrent l’installation répétée, les chemins avec espaces, la préservation des réglages, la restauration, Zsh, les panneaux tmux, le fond et son empreinte Code, les onglets GTK et la fermeture de la bonne session. La CI exécute ces vérifications sous Debian 12 et 13. Elle ne modifie pas le dossier personnel de la machine hôte.
-
-## Sources et fichiers inclus
-
-Les archives Oh My Zsh, zsh-autosuggestions et zsh-syntax-highlighting contiennent leurs licences. Leurs versions et empreintes sont dans [`vendor/sources.json`](vendor/sources.json). Les téléchargements de MesloLGS NF et du binaire `eza` sont fixés par URL/version et SHA256 dans [`vendor/downloads.json`](vendor/downloads.json).
-
-Le thème VS Code conserve la [licence MIT de son thème d’origine](vscode/extension/LICENSE). Les deux images sont les fonds choisis pour cette configuration ; aucune licence libre supplémentaire n’est attribuée aux images par ce dépôt.
-
-Seuls les réglages nécessaires au thème sont exportés : aucun historique, identifiant, coffre, write-up ou configuration de projet personnel.
+Les archives Oh My Zsh, zsh-autosuggestions et zsh-syntax-highlighting (dossier `vendor/`) sont figées avec leurs licences ; versions et empreintes dans [`vendor/sources.json`](vendor/sources.json). La CI installe réellement le thème sous Debian 12 et 13 et vérifie Zsh, tmux, Alacritty et la police.

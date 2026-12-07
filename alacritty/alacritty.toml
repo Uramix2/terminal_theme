@@ -5,13 +5,22 @@
 [general]
 live_config_reload = true
 
+# @HOME@ est remplacé par ton vrai dossier personnel au moment de l'installation
+# (le TOML d'Alacritty ne comprend ni ~ ni $HOME).
+# uramix-tmux lance tmux + zsh ; si tmux manque, il lance zsh directement.
 [terminal]
-shell = { program = "/home/uramix/.local/bin/orbite-tmux", args = ["start"] }
+shell = { program = "@HOME@/.local/bin/uramix-tmux", args = ["start"] }
+
+[env]
+COLORTERM = "truecolor"
 
 [window]
 padding = { x = 12, y = 8 }
 decorations = "None"
-opacity = 0.96
+# Alacritty ne sait pas afficher d'image de fond : l'installeur met l'image
+# en fond d'écran du bureau et la fenêtre est transparente pour la laisser voir.
+opacity = 0.85
+blur = true
 startup_mode = "Maximized"
 
 [scrolling]

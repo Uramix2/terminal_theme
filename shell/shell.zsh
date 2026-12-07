@@ -43,12 +43,12 @@ zstyle ':completion:*:*:*:*:directories' list-colors '=*=1;38;2;97;175;239'
 zstyle ':completion:*:*:*:*:files' list-colors ${(s.:.)LS_COLORS}
 [[ -d "$HOME/.cache/zsh/completion" ]] || mkdir -p "$HOME/.cache/zsh/completion"
 
-if [[ -t 0 && -t 1 && -t 2 && -r "$HOME/.config/orbite/fzf.zsh" ]] && (( $+commands[fzf] )); then
+if [[ -t 0 && -t 1 && -t 2 && -r "$HOME/.config/uramix/fzf.zsh" ]] && (( $+commands[fzf] )); then
     export FZF_DEFAULT_OPTS='--height=45% --layout=reverse --border=rounded --info=inline --color=bg:#1e1f21,bg+:#2c313a,fg:#abb2bf,fg+:#ffffff,hl:#61afef,hl+:#7dcfff,pointer:#c678dd,marker:#e5c07b,border:#3e4452,prompt:#61afef,info:#5c6370,header:#5c6370'
     export FZF_CTRL_T_OPTS='--walker-skip .git,node_modules,.venv,venv,__pycache__,miniconda3,.cache --prompt="Fichier > "'
     export FZF_ALT_C_OPTS='--walker-skip .git,node_modules,.venv,venv,__pycache__,miniconda3,.cache --prompt="Dossier > "'
     export FZF_CTRL_R_OPTS='--prompt="Historique > " --no-multi'
-    source "$HOME/.config/orbite/fzf.zsh"
+    source "$HOME/.config/uramix/fzf.zsh"
 fi
 
 bindkey '^I' expand-or-complete

@@ -1,8 +1,21 @@
 #!/bin/sh
+# Test CI : installation réelle dans un conteneur Debian, avec un utilisateur normal.
 set -eu
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq python3 zsh tmux fzf terminator xvfb xauth fontconfig ca-certificates >/dev/null
-cd /workspace
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
-PYTHONDONTWRITEBYTECODE=1 xvfb-run -a python3 tests/gtk_smoke.py
+apt-get install -y -qq zsh tmux git curl ca-certificates xz-utils fontconfig python3 fzf sudo passwd >/dev/null
+useradd -m -s /bin/bash testeur
+cp -r /workspace /home/testeur/terminal_theme && chown -R testeur: /home/testeur/terminal_theme
+su testeur -c 'cd ~/terminal_theme && ./install.sh --no-packages --skip-vscode --skip-wallpaper --no-chsh'
+# Zsh doit charger le thème et les deux plugins
+su testeur -c 'TERM=xterm-256color zsh -i -c "
+  [ \"\$ZSH_THEME\" = uramix ] || exit 1
+  (( \$+functions[_uramix_precmd] )) || exit 2
+  (( \$+functions[_zsh_autosuggest_start] )) || exit 3
+  (( \$+functions[_zsh_highlight] )) || exit 4
+  echo zsh-OK"'
+# tmux doit lire la config Uramix via ~/.tmux.conf
+su testeur -c 'tmux -L ci new-session -d "sleep 3" && tmux -L ci show -g status-left | grep -q URAMIX && tmux -L ci kill-server && echo tmux-OK'
+# Alacritty doit pointer vers le vrai lanceur
+grep -q 'program = "/home/testeur/.local/bin/uramix-tmux"' /home/testeur/.config/alacritty/alacritty.toml && echo alacritty-OK
+su testeur -c 'fc-list : family | grep -i "JetBrainsMono Nerd Font" >/dev/null' && echo police-OK

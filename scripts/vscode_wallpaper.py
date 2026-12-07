@@ -10,11 +10,15 @@ import shutil
 import tempfile
 from pathlib import Path
 
-BEGIN = '/* ORBITE WALLPAPER BEGIN */'
-END = '/* ORBITE WALLPAPER END */'
+BEGIN = '/* URAMIX WALLPAPER BEGIN */'
+END = '/* URAMIX WALLPAPER END */'
+# Anciens marqueurs (thème Orbite) : retirés aussi pour ne pas empiler deux fonds
+OLD_MARKERS = [('/* ORBITE WALLPAPER BEGIN */', '/* ORBITE WALLPAPER END */')]
 
 def render(original, wallpaper):
-    original = re.sub(re.escape(BEGIN) + r'.*?' + re.escape(END), '', original, flags=re.S).rstrip() + '\n'
+    for begin, end in [(BEGIN, END)] + OLD_MARKERS:
+        original = re.sub(re.escape(begin) + r'.*?' + re.escape(end), '', original, flags=re.S)
+    original = original.rstrip() + '\n'
     if wallpaper is None:
         return original
     encoded = base64.b64encode(wallpaper.read_bytes()).decode('ascii')
@@ -25,10 +29,10 @@ def render(original, wallpaper):
   /* A single veil: 7% of the source image under text, 22% at the right edge.
      Paint locally in each split editor, avoiding opaque intermediate panels. */
   background: linear-gradient(90deg,
-    rgba(16,11,27,.93) 0%,
-    rgba(16,11,27,.93) 60%,
-    rgba(16,11,27,.87) 80%,
-    rgba(16,11,27,.78) 100%), url("data:image/png;base64,{encoded}") right center / cover no-repeat !important;
+    rgba(30,31,33,.93) 0%,
+    rgba(30,31,33,.93) 60%,
+    rgba(30,31,33,.87) 80%,
+    rgba(30,31,33,.78) 100%), url("data:image/png;base64,{encoded}") right center / cover no-repeat !important;
 }}
 .monaco-workbench .part.editor .editor-instance > .monaco-editor,
 .monaco-workbench .part.editor .editor-instance > .monaco-editor > .overflow-guard,
@@ -40,7 +44,7 @@ def render(original, wallpaper):
 
 def atomic_write(path, data):
     stat = path.stat()
-    fd, temp = tempfile.mkstemp(prefix='.orbite-', dir=path.parent)
+    fd, temp = tempfile.mkstemp(prefix='.uramix-', dir=path.parent)
     try:
         with os.fdopen(fd, 'wb') as f:
             f.write(data)

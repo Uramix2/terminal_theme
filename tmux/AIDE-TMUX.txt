@@ -1,6 +1,6 @@
-ORBITE · TMUX
+URAMIX · TMUX
 
-Ton nouveau terminal entre directement dans tmux, avec Zsh et ton thème spatial.
+Alacritty ouvre directement tmux, avec Zsh et le thème One Dark.
 Une fenêtre contient des panneaux ; une session contient plusieurs fenêtres.
 
 COMMANDES À TAPER DANS LE TERMINAL
@@ -32,7 +32,7 @@ RACCOURCIS : Ctrl-b, RELÂCHER, PUIS LA TOUCHE
 SOURIS ET COPIER-COLLER
 
   Clic : changer de panneau. Glisser une bordure : redimensionner.
-  Molette : historique. Sélection dans tmux : copie vers le presse-papiers Wayland.
+  Molette : historique. Sélection dans tmux : copie vers le presse-papiers (Wayland ou X11).
   Ctrl-b [ puis Espace/v : sélectionner ; Entrée/y : copier ; q : quitter.
   Ctrl-Maj-V : coller. Shift + sélection souris : sélection native du terminal.
   Alt-droite reste disponible pour avancer/accepter un mot dans Zsh.
@@ -47,21 +47,10 @@ RETROUVER SON TRAVAIL
 
 CONFIGURATION ET RETOUR ARRIÈRE
 
-  ~/.config/tmux/tmux.conf      palette et raccourcis
-  ~/.config/orbite/tmux-backup-path   chemin de la sauvegarde précédente
-  Pour repasser un terminal simple : profil Terminator > commande personnalisée > zsh.
+  ~/.config/tmux/tmux.conf       palette et raccourcis tmux
+  ~/.config/alacritty/alacritty.toml   police, couleurs, transparence
+  Sauvegardes : ~/.config/backup-uramix-<date>/  (./uninstall.sh pour restaurer)
+  Terminal sans tmux : dans alacritty.toml, remplacer la ligne shell par
+      shell = { program = "/usr/bin/zsh", args = ["-l"] }
 
 Documentation officielle : https://github.com/tmux/tmux/wiki/Getting-Started
-
-ONGLETS TERMINATOR (NUMÉROS EN HAUT)
-
-  Ctrl-Maj-Suppr              supprimer l’onglet le plus à droite ET sa session tmux
-  Ctrl-Maj-T                  nouvel onglet, avec sa session tmux
-  Alt + chiffre               choisir un onglet (rangée du haut ou pavé numérique)
-  Ctrl-Tab                    onglet suivant
-  Ctrl-Maj-Tab                onglet précédent
-  Ctrl-PgUp / Ctrl-PgDn        précédent / suivant (touches Page précédente / suivante)
-
-Le pavé numérique fonctionne avec Verr. Num activé ou désactivé.
-
-Ctrl-Maj-Suppr arrête les commandes de la session supprimée. Répéter pour aller de droite à gauche.

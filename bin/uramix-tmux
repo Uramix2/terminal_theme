@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small local launcher for Orbite sessions; never loaded during shell startup."""
+"""Small local launcher for Uramix sessions; never loaded during shell startup."""
 import os
 from pathlib import Path
 import re
@@ -19,7 +19,7 @@ def call(*args,capture=False):
 
 def require_pane():
     if not os.environ.get('TMUX') or not os.environ.get('TMUX_PANE'):
-        raise ValueError('Lance t ou ouvre un nouveau terminal Orbite, puis relance cette commande.')
+        raise ValueError('Lance t ou ouvre un nouveau terminal Uramix, puis relance cette commande.')
     return os.environ['TMUX_PANE']
 
 def session(name=None):
@@ -71,9 +71,13 @@ def main():
     mode={'t':'session','droite':'right','bas':'down','grille':'grid'}.get(name)
     if mode is None:mode=args.pop(0) if args else 'session'
     if args and args[0] in ['aide','help','--help','-h'] or mode in ['aide','help','--help','-h']:
-        print((HOME_DIR/'.config/orbite/AIDE-TMUX.txt').read_text());return
+        print((HOME_DIR/'.config/uramix/AIDE-TMUX.txt').read_text());return
     if mode=='start':
         os.environ.pop('TMUX',None);os.environ.pop('TMUX_PANE',None)
+        if not shutil.which('tmux'):
+            # Secours : pas de tmux -> shell zsh direct (ou bash si zsh manque aussi)
+            shell=shutil.which('zsh') or shutil.which('bash') or '/bin/sh'
+            os.execv(shell,[shell,'-l'])
         session()
     elif mode=='session':
         if len(args)>1:raise ValueError('Usage : t [nom-de-session] ou t aide')
